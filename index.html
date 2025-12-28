@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Earning Technology</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Monetag SDK (replace zone id if needed) -->
+  <script src="//libtl.com/sdk.js" data-zone="9459352" data-sdk="show_9459352"></script>
+
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+
+<body>
+  <h2>Earning Technology</h2>
+  <p id="balance">USDT 0.00</p>
+
+  <button id="watchAd">Watch Ad (+0.01 USDT)</button>
+  <button id="withdraw" disabled>Withdraw (Min 10 USDT)</button>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+
+    /* ===== CONFIG (EDIT THIS) ===== */
+    const ADMIN_ID = 6357701459;          // your Telegram ID
+    const BOT_USERNAME = "YourBotUsername";
+    const WEBAPP_NAME = "YourWebAppName";
+    /* ============================== */
+
+    const WITHDRAW_LIMIT = 10; // USDT
+    const AD_REWARD = 1; // cents = 0.01 USDT
+
+    let state = {
+      balance: 0,
+      ads: 0
+    };
+
+    function load() {
+      const saved = localStorage.getItem("earning_state");
+      if (saved) state = JSON.parse(saved);
+      updateUI();
+    }
+
+    function save() {
+      localStorage.setItem("earning_state", JSON.stringify(state));
+    }
+
+    function updateUI() {
+      document.getElementById("balance").innerText =
+        "USDT " + (state.balance / 100).toFixed(2);
+
+      document.getElementById("withdraw").disabled =
+        state.balance < WITHDRAW_LIMIT * 100;
+    }
+
+    function watchAd() {
+      show_9459352()
+        .then(() => {
+          state.balance += AD_REWARD;
+          state.ads++;
+          save();
+          updateUI();
+        })
+        .catch(() => alert("Ad failed"));
+    }
+
+    function withdraw() {
+      const user = tg.initDataUnsafe.user;
+      const amount = (state.balance / 100).toFixed(2);
+
+      const msg =
+        `Withdraw Request\n\n` +
+        `User: ${user.first_name}\n` +
+        `ID: ${user.id}\n` +
+        `Amount: ${amount} USDT`;
+
+      tg.sendData(msg);
+
+      state.balance = 0;
+      save();
+      updateUI();
+      alert("Withdraw request sent");
+    }
+
+    document.getElementById("watchAd").onclick = watchAd;
+    document.getElementById("withdraw").onclick = withdraw;
+
+    tg.ready();
+    tg.expand();
+    load();
+  </script>
+</body>
+</html>
